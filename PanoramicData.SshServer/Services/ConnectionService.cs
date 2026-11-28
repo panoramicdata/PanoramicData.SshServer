@@ -235,7 +235,7 @@ public class ConnectionService : SshService
 	{
 		var channel = FindChannelByServerId<SessionChannel>(message.RecipientChannel);
 
-		EnvReceived?.Invoke(_session, new EnvironmentArgs(channel, message.Name!, message.Value!, _auth!));
+		OnEnvReceived(new EnvironmentArgs(channel, message.Name!, message.Value!, _auth!));
 
 		if (message.WantReply)
 		{
@@ -247,7 +247,7 @@ public class ConnectionService : SshService
 	{
 		var channel = FindChannelByServerId<SessionChannel>(message.RecipientChannel);
 
-		PtyReceived?.Invoke(_session,
+		OnPtyReceived(
 			new PtyArgs(channel,
 				message.Terminal,
 				message.heightPx,
@@ -290,7 +290,7 @@ public class ConnectionService : SshService
 
 	private void RaiseCommandOpened(SessionChannel channel, string commandType, string? command)
 	{
-		CommandOpened?.Invoke(_session, new CommandRequestedArgs(channel, commandType, command!, _auth!));
+		OnCommandOpened(new CommandRequestedArgs(channel, commandType, command!, _auth!));
 	}
 
 	private void SendChannelSuccessMessage(SessionChannel channel)
@@ -317,7 +317,7 @@ public class ConnectionService : SshService
 
 	private void RaiseTcpForward(SessionChannel channel, string host, int port, string originatorAddress, int originatorPort)
 	{
-		TcpForwardRequest?.Invoke(_session, new TcpRequestArgs(channel, host, port, originatorAddress, originatorPort, _auth!));
+		OnTcpForwardRequest(new TcpRequestArgs(channel, host, port, originatorAddress, originatorPort, _auth!));
 	}
 
 	private SessionChannel CreateSessionChannel(ChannelOpenMessage message)
@@ -387,7 +387,37 @@ public class ConnectionService : SshService
 	{
 		var channel = FindChannelByServerId<SessionChannel>(message.RecipientChannel);
 
-		WindowChange?.Invoke(_session, new WindowChangeArgs(channel, message.WidthColumns, message.HeightRows, message.WidthPixels, message.HeightPixels));
+		OnWindowChange(new WindowChangeArgs(channel, message.WidthColumns, message.HeightRows, message.WidthPixels, message.HeightPixels));
+	}
+
+	private void OnCommandOpened(CommandRequestedArgs args)
+	{
+		var handler = CommandOpened;
+		handler?.Invoke(_session, args);
+	}
+
+	private void OnEnvReceived(EnvironmentArgs args)
+	{
+		var handler = EnvReceived;
+		handler?.Invoke(_session, args);
+	}
+
+	private void OnPtyReceived(PtyArgs args)
+	{
+		var handler = PtyReceived;
+		handler?.Invoke(_session, args);
+	}
+
+	private void OnTcpForwardRequest(TcpRequestArgs args)
+	{
+		var handler = TcpForwardRequest;
+		handler?.Invoke(_session, args);
+	}
+
+	private void OnWindowChange(WindowChangeArgs args)
+	{
+		var handler = WindowChange;
+		handler?.Invoke(_session, args);
 	}
 
 	private T FindChannelByServerId<T>(uint id) where T : Channel

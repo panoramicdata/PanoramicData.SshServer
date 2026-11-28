@@ -175,6 +175,11 @@ public partial class Session
 	private void HandleMessage(ConnectionServiceMessage message)
 		=> GetService<ConnectionService>()?.HandleMessageCore(message);
 
+	private void OnServiceRegistered(SshService service)
+	{
+		ServiceRegistered?.Invoke(this, service);
+	}
+
 	internal SshService? RegisterService(string? serviceName) => RegisterService(serviceName, null);
 
 	internal SshService? RegisterService(string? serviceName, UserAuthArgs? auth)
@@ -183,7 +188,7 @@ public partial class Session
 
 		if (service is not null)
 		{
-			ServiceRegistered?.Invoke(this, service);
+			OnServiceRegistered(service);
 			_services.Add(service);
 		}
 
