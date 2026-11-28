@@ -17,7 +17,6 @@ public class ConnectionService : SshService
 	private readonly Lock _lock = new();
 	private readonly List<Channel> _channels = [];
 	private readonly UserAuthArgs? _auth;
-	private readonly Session _eventSender;
 	private readonly BlockingCollection<ConnectionServiceMessage> _messageQueue = new(new ConcurrentQueue<ConnectionServiceMessage>());
 	private readonly CancellationTokenSource _messageCts = new();
 
@@ -34,7 +33,6 @@ public class ConnectionService : SshService
 		ArgumentNullException.ThrowIfNull(auth);
 
 		_auth = auth;
-		_eventSender = session;
 
 		Task.Run(MessageLoop);
 	}
@@ -394,27 +392,32 @@ public class ConnectionService : SshService
 
 	private void OnCommandOpened(CommandRequestedArgs args)
 	{
-		CommandOpened?.Invoke(_eventSender, args);
+		var handler = CommandOpened;
+		handler?.Invoke(_session, args);
 	}
 
 	private void OnEnvReceived(EnvironmentArgs args)
 	{
-		EnvReceived?.Invoke(_eventSender, args);
+		var handler = EnvReceived;
+		handler?.Invoke(_session, args);
 	}
 
 	private void OnPtyReceived(PtyArgs args)
 	{
-		PtyReceived?.Invoke(_eventSender, args);
+		var handler = PtyReceived;
+		handler?.Invoke(_session, args);
 	}
 
 	private void OnTcpForwardRequest(TcpRequestArgs args)
 	{
-		TcpForwardRequest?.Invoke(_eventSender, args);
+		var handler = TcpForwardRequest;
+		handler?.Invoke(_session, args);
 	}
 
 	private void OnWindowChange(WindowChangeArgs args)
 	{
-		WindowChange?.Invoke(_eventSender, args);
+		var handler = WindowChange;
+		handler?.Invoke(_session, args);
 	}
 
 	private T FindChannelByServerId<T>(uint id) where T : Channel
